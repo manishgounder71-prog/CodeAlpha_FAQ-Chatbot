@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Support AI - FAQ Assistant</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-fixed": "#86f8c9",
+                        "inverse-surface": "#2e3132",
+                        "on-background": "#191c1d",
+                        "on-tertiary-container": "#fffbff",
+                        "primary": "#00694c",
+                        "secondary-fixed": "#dce3f1",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-dim": "#d9dadb",
+                        "primary-container": "#008560",
+                        "on-error-container": "#93000a",
+                        "secondary-fixed-dim": "#c0c7d5",
+                        "tertiary-fixed": "#ffdad6",
+                        "error-container": "#ffdad6",
+                        "tertiary-container": "#b85751",
+                        "surface": "#f8f9fa",
+                        "outline-variant": "#bccac1",
+                        "error": "#ba1a1a",
+                        "surface-variant": "#e1e3e4",
+                        "outline": "#6d7a73",
+                        "on-secondary-fixed": "#151c26",
+                        "on-error": "#ffffff",
+                        "secondary-container": "#d9e0ee",
+                        "on-secondary-container": "#5c636f",
+                        "on-surface": "#191c1d",
+                        "on-tertiary": "#ffffff",
+                        "on-tertiary-fixed": "#410003",
+                        "on-primary-fixed": "#002115",
+                        "surface-tint": "#006c4e",
+                        "inverse-on-surface": "#f0f1f2",
+                        "surface-container-highest": "#e1e3e4",
+                        "tertiary-fixed-dim": "#ffb3ad",
+                        "surface-container": "#edeeef",
+                        "primary-fixed-dim": "#68dbae",
+                        "surface-container-high": "#e7e8e9",
+                        "inverse-primary": "#68dbae",
+                        "on-surface-variant": "#3d4943",
+                        "tertiary": "#993f3a",
+                        "on-tertiary-fixed-variant": "#7e2a27",
+                        "on-secondary": "#ffffff",
+                        "secondary": "#585f6b",
+                        "background": "#f8f9fa",
+                        "on-primary": "#ffffff",
+                        "surface-bright": "#f8f9fa",
+                        "on-primary-fixed-variant": "#00513a",
+                        "surface-container-low": "#f3f4f5",
+                        "on-primary-container": "#f5fff7",
+                        "on-secondary-fixed-variant": "#404753"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-gap": "16px",
+                        "edge-margin": "24px",
+                        "chip-gap": "8px",
+                        "bubble-padding": "12px 16px",
+                        "container-max-width": "800px"
+                    },
+                    "fontFamily": {
+                        "label-md": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #E5E7EB;
+            border-radius: 10px;
+        }
+        .message-entry {
+            animation: fadeInSlide 0.3s ease-out forwards;
+        }
+        @keyframes fadeInSlide {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background-color: #9CA3AF;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1.0); }
+        }
+        .help-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.2s ease-out;
+        }
+        .help-overlay.open { display: flex; }
+        .help-panel {
+            background: #fff;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 640px;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            animation: slideUp 0.25s ease-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .help-search input:focus { outline: none; box-shadow: 0 0 0 2px #00694c33; }
+        .help-chip { transition: all 0.15s ease; }
+        .help-chip:hover { background: #00694c; color: #fff; border-color: #00694c; transform: translateY(-1px); }
+    </style>
+</head>
+<body class="bg-surface font-body-md text-on-surface h-screen flex overflow-hidden">
+<!-- SideNavBar (Hidden on Mobile) -->
+<aside class="hidden lg:flex flex-col fixed left-0 top-0 h-full pt-20 pb-8 px-4 gap-2 bg-surface-container-low border-r border-outline-variant w-64 z-40">
+<div class="mb-6 px-4">
+<div class="flex items-center gap-3 cursor-pointer" id="help-center-btn" title="Help Center">
+<div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-label-md font-bold text-primary">Help Center</h2>
+<p class="font-body-sm text-label-sm text-on-surface-variant">Always active</p>
+</div>
+</div>
+</div>
+<nav class="flex flex-col gap-1">
+<a id="nav-current" class="flex items-center gap-3 px-4 py-3 bg-secondary-container text-on-secondary-container rounded-lg font-bold hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">chat</span>
+<span class="font-label-md text-label-md">Current Chat</span>
+</a>
+<a id="nav-history" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-label-md text-label-md">History</span>
+</a>
+<a id="nav-saved" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">bookmark</span>
+<span class="font-label-md text-label-md">Saved</span>
+</a>
+<a id="nav-settings" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-all hover:translate-x-1 duration-200" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-md text-label-md">Settings</span>
+</a>
+</nav>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 flex flex-col lg:ml-64 relative">
+<!-- TopAppBar -->
+<header class="flex justify-between items-center h-16 px-edge-margin w-full fixed top-0 z-50 bg-surface border-b border-outline-variant shadow-sm lg:w-[calc(100%-16rem)]">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+<h1 class="font-headline-sm text-headline-sm font-bold text-on-surface">Support AI</h1>
+</div>
+<div class="flex items-center gap-4">
+<button id="btn-refresh" class="p-2 rounded-full hover:bg-surface-container-low transition-colors text-on-surface-variant" title="Clear Chat">
+<span class="material-symbols-outlined">refresh</span>
+</button>
+<button id="btn-more" class="p-2 rounded-full hover:bg-surface-container-low transition-colors text-on-surface-variant" title="More Options">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</div>
+</header>
+<!-- Chat Container -->
+<section class="flex-1 flex flex-col mt-16 pb-24 overflow-hidden items-center">
+<div class="w-full max-w-[800px] flex-1 overflow-y-auto px-4 md:px-edge-margin pt-8 space-y-stack-gap custom-scrollbar" id="chat-window">
+<!-- Welcome Message -->
+<div class="flex items-start gap-4 message-entry">
+<div class="w-10 h-10 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+</div>
+<div class="flex flex-col gap-1 max-w-[80%]">
+<div class="bg-surface-container-lowest border border-outline-variant p-bubble-padding rounded-tr-xl rounded-bl-xl rounded-br-xl shadow-sm">
+<p class="font-body-md text-on-surface">Hello! I'm your AI Support Assistant. How can I help you today? You can ask me about Machine Learning, Neural Networks, Python, or General AI concepts.</p>
+</div>
+<span class="text-[10px] font-label-sm text-on-surface-variant uppercase ml-1">Support AI • Just now</span>
+</div>
+</div>
+<!-- Suggested Chips -->
+<div class="flex flex-wrap gap-2 py-4 pl-14 message-entry">
+<button class="px-4 py-2 rounded-full border border-outline-variant bg-surface-container-lowest hover:bg-primary/5 hover:border-primary transition-all text-label-md font-label-md text-on-surface-variant" onclick="handleQuickQuestion('What is Machine Learning?')">What is Machine Learning?</button>
+<button class="px-4 py-2 rounded-full border border-outline-variant bg-surface-container-lowest hover:bg-primary/5 hover:border-primary transition-all text-label-md font-label-md text-on-surface-variant" onclick="handleQuickQuestion('Explain Neural Networks')">Explain Neural Networks</button>
+<button class="px-4 py-2 rounded-full border border-outline-variant bg-surface-container-lowest hover:bg-primary/5 hover:border-primary transition-all text-label-md font-label-md text-on-surface-variant" onclick="handleQuickQuestion('What is NLP?')">What is NLP?</button>
+<button class="px-4 py-2 rounded-full border border-outline-variant bg-surface-container-lowest hover:bg-primary/5 hover:border-primary transition-all text-label-md font-label-md text-on-surface-variant" onclick="handleQuickQuestion('Python for AI')">Python for AI</button>
+<button class="px-4 py-2 rounded-full border border-outline-variant bg-surface-container-lowest hover:bg-primary/5 hover:border-primary transition-all text-label-md font-label-md text-on-surface-variant" onclick="handleQuickQuestion('What is Deep Learning?')">What is Deep Learning?</button>
+<button class="px-4 py-2 rounded-full border border-outline-variant bg-surface-container-lowest hover:bg-primary/5 hover:border-primary transition-all text-label-md font-label-md text-on-surface-variant" onclick="handleQuickQuestion('How does Computer Vision work?')">How does Computer Vision work?</button>
+<button class="px-4 py-2 rounded-full border border-outline-variant bg-surface-container-lowest hover:bg-primary/5 hover:border-primary transition-all text-label-md font-label-md text-on-surface-variant" onclick="handleQuickQuestion('What are Generative Models?')">What are Generative Models?</button>
+<button class="px-4 py-2 rounded-full border border-outline-variant bg-surface-container-lowest hover:bg-primary/5 hover:border-primary transition-all text-label-md font-label-md text-on-surface-variant" onclick="handleQuickQuestion('Ethics in AI')">Ethics in AI</button>
+<button class="px-4 py-2 rounded-full border border-outline-variant bg-surface-container-lowest hover:bg-primary/5 hover:border-primary transition-all text-label-md font-label-md text-on-surface-variant" onclick="handleQuickQuestion('AI in Healthcare')">AI in Healthcare</button>
+<button class="px-4 py-2 rounded-full border border-outline-variant bg-surface-container-lowest hover:bg-primary/5 hover:border-primary transition-all text-label-md font-label-md text-on-surface-variant" onclick="handleQuickQuestion('Big Data vs AI')">Big Data vs AI</button>
+</div>
+<div class="space-y-stack-gap" id="dynamic-messages">
+<!-- Messages will be injected here -->
+</div>
+<!-- Typing Indicator (Hidden by default) -->
+<div class="hidden flex items-start gap-4" id="typing-indicator">
+<div class="w-10 h-10 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant px-4 py-3 rounded-tr-xl rounded-bl-xl rounded-br-xl shadow-sm flex gap-1 items-center">
+<div class="typing-dot"></div>
+<div class="typing-dot"></div>
+<div class="typing-dot"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Input Area -->
+<footer class="fixed bottom-0 left-0 lg:left-64 right-0 p-4 bg-surface/80 backdrop-blur-md flex justify-center z-50">
+<div class="w-full max-w-[800px] flex items-center gap-3 bg-surface-container-lowest border border-outline-variant rounded-full px-4 py-2 shadow-lg focus-within:ring-2 focus-within:ring-primary/20 transition-all">
+<button id="btn-attach" class="text-on-surface-variant hover:text-primary transition-colors" title="Attach File">
+<span class="material-symbols-outlined">add_circle</span>
+</button>
+<input class="flex-1 bg-transparent border-none focus:ring-0 font-body-md text-on-surface placeholder:text-on-surface-variant/60" id="user-input" placeholder="Type your question about AI..." type="text"/>
+<button class="w-10 h-10 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center hover:bg-primary hover:text-white transition-all active:scale-95 disabled:opacity-50" id="send-btn">
+<span class="material-symbols-outlined">send</span>
+</button>
+</div>
+</footer>
+</main>
+<!-- Help Center Modal -->
+<div class="help-overlay" id="help-overlay">
+<div class="help-panel">
+<div class="flex items-center justify-between p-5 border-b border-gray-200">
+<h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+<span class="material-symbols-outlined text-[#00694c]" style="font-variation-settings: 'FILL' 1;">help_center</span>
+Help Center
+</h2>
+<button id="help-close" class="p-2 rounded-full hover:bg-gray-100 transition-colors text-gray-500">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="help-search px-5 py-3 border-b border-gray-100">
+<div class="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2">
+<span class="material-symbols-outlined text-gray-400 text-lg">search</span>
+<input class="bg-transparent border-none focus:ring-0 w-full text-sm text-gray-700 placeholder-gray-400" id="help-search-input" placeholder="Search topics..." type="text"/>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto p-5 custom-scrollbar" id="help-faq-list">
+<div class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Popular Topics</div>
+<div class="flex flex-wrap gap-2" id="help-chips"></div>
+</div>
+<div class="px-5 py-3 border-t border-gray-100 text-xs text-gray-400 text-center">
+Ask me anything about AI, Machine Learning, Deep Learning, NLP, Python, and more.
+</div>
+</div>
+</div>
+<!-- History Modal -->
+<div class="help-overlay" id="history-overlay">
+<div class="help-panel">
+<div class="flex items-center justify-between p-5 border-b border-gray-200">
+<h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+<span class="material-symbols-outlined text-[#00694c]" style="font-variation-settings: 'FILL' 1;">history</span>
+Chat History
+</h2>
+<button class="p-2 rounded-full hover:bg-gray-100 transition-colors text-gray-500" onclick="closeModal('history-overlay')">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="flex-1 overflow-y-auto p-5 custom-scrollbar" id="history-list"></div>
+<div class="px-5 py-3 border-t border-gray-100 flex gap-2">
+<button id="history-new-chat" class="flex-1 px-4 py-2 bg-[#00694c] text-white rounded-lg text-sm font-medium hover:bg-[#00513a] transition-colors">+ New Chat</button>
+<button id="history-clear-all" class="px-4 py-2 bg-red-50 text-red-600 rounded-lg text-sm font-medium hover:bg-red-100 transition-colors">Clear All</button>
+</div>
+</div>
+</div>
+
+<!-- Saved Modal -->
+<div class="help-overlay" id="saved-overlay">
+<div class="help-panel">
+<div class="flex items-center justify-between p-5 border-b border-gray-200">
+<h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+<span class="material-symbols-outlined text-[#00694c]" style="font-variation-settings: 'FILL' 1;">bookmark</span>
+Saved Messages
+</h2>
+<button class="p-2 rounded-full hover:bg-gray-100 transition-colors text-gray-500" onclick="closeModal('saved-overlay')">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="flex-1 overflow-y-auto p-5 custom-scrollbar" id="saved-list"></div>
+<div class="px-5 py-3 border-t border-gray-100 text-xs text-gray-400 text-center">
+Bookmark messages by clicking the <span class="material-symbols-outlined text-xs align-text-bottom" style="font-size:14px;">bookmark</span> icon on bot replies.
+</div>
+</div>
+</div>
+
+<!-- Settings Modal -->
+<div class="help-overlay" id="settings-overlay">
+<div class="help-panel" style="max-width:480px;">
+<div class="flex items-center justify-between p-5 border-b border-gray-200">
+<h2 class="text-lg font-bold text-gray-900 flex items-center gap-2">
+<span class="material-symbols-outlined text-[#00694c]" style="font-variation-settings: 'FILL' 1;">settings</span>
+Settings
+</h2>
+<button class="p-2 rounded-full hover:bg-gray-100 transition-colors text-gray-500" onclick="closeModal('settings-overlay')">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<div class="p-5 space-y-5 overflow-y-auto custom-scrollbar">
+<div class="flex items-center justify-between cursor-pointer" id="dark-mode-row">
+<span class="text-sm font-medium text-gray-700">Dark Mode</span>
+<button id="dark-mode-toggle" class="relative w-10 h-5 rounded-full transition-colors focus:outline-none" role="switch" aria-checked="false">
+<span class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform"></span>
+</button>
+</div>
+<div class="border-t border-gray-100 pt-4 space-y-3">
+<p class="text-sm font-medium text-gray-700">AI Model</p>
+<p class="text-xs text-gray-400" id="settings-model">openai/gpt-4o-mini</p>
+</div>
+<div class="border-t border-gray-100 pt-4 space-y-3">
+<p class="text-sm font-medium text-gray-700">Storage</p>
+<button id="settings-clear-session" class="w-full text-left px-3 py-2 rounded-lg text-sm text-red-600 hover:bg-red-50 transition-colors">Clear current chat</button>
+<button id="settings-clear-all" class="w-full text-left px-3 py-2 rounded-lg text-sm text-red-600 hover:bg-red-50 transition-colors">Delete all data</button>
+</div>
+</div>
+<div class="px-5 py-3 border-t border-gray-100 text-xs text-gray-400 text-center">Support AI v1.0 • Data stored locally</div>
+</div>
+</div>
+
+<script>
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('open');
+            setTimeout(() => el.style.display = 'none', 200);
+        }
+        // FAQ Database
+        const faqData = [
+            { q: "What is Machine Learning?", a: "Machine Learning (ML) is a branch of artificial intelligence (AI) and computer science which focuses on the use of data and algorithms to imitate the way that humans learn, gradually improving its accuracy." },
+            { q: "What is Deep Learning?", a: "Deep Learning is a subset of machine learning based on artificial neural networks. It uses multiple layers to progressively extract higher-level features from raw input." },
+            { q: "What is NLP?", a: "Natural Language Processing (NLP) is a field of AI that gives machines the ability to read, understand, and derive meaning from human languages." },
+            { q: "Why is Python used in AI?", a: "Python is preferred for AI because of its simplicity, readability, and extensive libraries like NumPy, Pandas, Scikit-learn, TensorFlow, and PyTorch." },
+            { q: "What is a Neural Network?", a: "A neural network is a series of algorithms that endeavors to recognize underlying relationships in a set of data through a process that mimics the way the human brain operates." },
+            { q: "What is Supervised Learning?", a: "Supervised learning is an ML approach where models are trained using labeled data, meaning the input is paired with the correct output." },
+            { q: "What is Unsupervised Learning?", a: "Unsupervised learning is a type of machine learning that looks for previously unknown patterns in a data set without pre-existing labels." },
+            { q: "What is Reinforcement Learning?", a: "Reinforcement learning is a type of machine learning where an agent learns to make decisions by performing certain actions and receiving rewards or penalties." },
+            { q: "What is Computer Vision?", a: "Computer vision is a field of AI that enables computers and systems to derive meaningful information from digital images, videos, and other visual inputs." },
+            { q: "What is Big Data?", a: "Big data refers to extremely large data sets that may be analyzed computationally to reveal patterns, trends, and associations, especially relating to human behavior and interactions." },
+            { q: "What is an Algorithm?", a: "An algorithm is a finite sequence of rigorous instructions, typically used to solve a class of specific problems or to perform a computation." },
+            { q: "What is Overfitting?", a: "Overfitting occurs when a statistical model or machine learning algorithm captures the noise of the data rather than the intended outputs, leading to poor generalization." },
+            { q: "What is a Chatbot?", a: "A chatbot is a software application used to conduct an on-line chat conversation via text or text-to-speech, in lieu of providing direct contact with a live human agent." },
+            { q: "What is Generative AI?", a: "Generative AI refers to algorithms (such as ChatGPT) that can be used to create new content, including audio, code, images, text, simulations, and videos." },
+            { q: "What is a Tensor?", a: "In AI, a tensor is a multi-dimensional array of numbers that is used as a fundamental data structure in deep learning frameworks like TensorFlow." },
+            { q: "What is Backpropagation?", a: "Backpropagation is a widely used algorithm in training feedforward neural networks to calculate the gradient of the loss function with respect to the weights." },
+            { q: "What is Bias in AI?", a: "AI bias occurs when an algorithm produces results that are systemically prejudiced due to erroneous assumptions in the machine learning process." },
+            { q: "What is an Epoch?", a: "In machine learning, an epoch is one complete pass of the entire training dataset through the algorithm." },
+            { q: "What is Data Mining?", a: "Data mining is the process of discovering patterns in large data sets involving methods at the intersection of machine learning, statistics, and database systems." },
+            { q: "What is Scikit-learn?", a: "Scikit-learn is a free software machine learning library for the Python programming language, featuring various classification, regression, and clustering algorithms." }
+        ];
+
+        const chatWindow = document.getElementById('chat-window');
+        const dynamicMessages = document.getElementById('dynamic-messages');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const typingIndicator = document.getElementById('typing-indicator');
+
+        // Simple NLP Processing
+        function preprocess(text) {
+            return text.toLowerCase()
+                .replace(/[^\w\s]/gi, '')
+                .split(' ')
+                .filter(word => word.length > 0);
+        }
+
+        function getTF(tokens) {
+            const tf = {};
+            tokens.forEach(word => {
+                tf[word] = (tf[word] || 0) + 1;
+            });
+            return tf;
+        }
+
+        function cosineSimilarity(tf1, tf2) {
+            const words = new Set([...Object.keys(tf1), ...Object.keys(tf2)]);
+            let dotProduct = 0;
+            let mag1 = 0;
+            let mag2 = 0;
+            words.forEach(word => {
+                const val1 = tf1[word] || 0;
+                const val2 = tf2[word] || 0;
+                dotProduct += val1 * val2;
+                mag1 += val1 * val1;
+                mag2 += val2 * val2;
+            });
+            return dotProduct / (Math.sqrt(mag1) * Math.sqrt(mag2) || 1);
+        }
+
+        function findBestMatch(input) {
+            const inputTokens = preprocess(input);
+            const inputTF = getTF(inputTokens);
+            
+            let bestMatch = null;
+            let maxScore = 0;
+
+            faqData.forEach(item => {
+                const qTokens = preprocess(item.q);
+                const qTF = getTF(qTokens);
+                const score = cosineSimilarity(inputTF, qTF);
+                
+                if (score > maxScore) {
+                    maxScore = score;
+                    bestMatch = item;
+                }
+            });
+
+            if (maxScore > 0.2) {
+                return { isMatch: true, text: bestMatch.a };
+            } else {
+                return { isMatch: false, text: "Sorry, I don't have an answer for that. Try asking about AI, ML, deep learning, NLP, or Python!" };
+            }
+        }
+
+        async function fetchAIResponse(question) {
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ question: question })
+                });
+                const data = await response.json();
+                if (data.choices && data.choices.length > 0) {
+                    return data.choices[0].message.content;
+                } else if (data.error) {
+                    return "API Error: " + (data.error.message || data.error);
+                }
+                return "Sorry, I couldn't understand the response from the AI.";
+            } catch (err) {
+                return "Error connecting to AI API: " + err.message;
+            }
+        }
+
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>'"]/g, 
+                tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag] || tag)
+            );
+        }
+
+        function addMessage(text, isUser = false) {
+            const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const msgId = genId();
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `flex items-start gap-4 message-entry ${isUser ? 'flex-row-reverse' : ''}`;
+            messageDiv.dataset.msgId = msgId;
+            
+            const avatar = isUser ? 
+                `<div class="w-10 h-10 rounded-full bg-secondary-container flex items-center justify-center shrink-0 text-on-secondary-container font-bold text-sm">JD</div>` :
+                `<div class="w-10 h-10 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">smart_toy</span>
+                </div>`;
+
+            const bubbleClass = isUser ? 
+                `bg-primary text-white p-bubble-padding rounded-tl-xl rounded-bl-xl rounded-br-xl shadow-md` :
+                `bg-surface-container-lowest border border-outline-variant p-bubble-padding rounded-tr-xl rounded-bl-xl rounded-br-xl shadow-sm`;
+
+            const safeText = escapeHTML(text);
+            const isSaved = savedMessages.some(m => m.msgId === msgId);
+            const bookmarkIcon = isUser ? '' : `<button class="bookmark-btn ml-1 align-middle opacity-0 group-hover:opacity-100 transition-opacity" data-msg-id="${msgId}" data-text="${safeText}" data-timestamp="${timestamp}" title="Save message" onclick="toggleSaveMessage(this)"><span class="material-symbols-outlined text-sm ${isSaved ? 'text-[#00694c]' : 'text-gray-400'}">${isSaved ? 'bookmark' : 'bookmark_border'}</span></button>`;
+
+            messageDiv.innerHTML = `
+                ${avatar}
+                <div class="flex flex-col gap-1 max-w-[80%] ${isUser ? 'items-end' : ''}">
+                    <div class="${bubbleClass} group">
+                        <p class="font-body-md whitespace-pre-wrap">${safeText}${bookmarkIcon}</p>
+                    </div>
+                    <span class="text-[10px] font-label-sm text-on-surface-variant uppercase ${isUser ? 'mr-1' : 'ml-1'}">${isUser ? 'You' : 'Support AI'} • ${timestamp}</span>
+                </div>
+            `;
+            
+            dynamicMessages.appendChild(messageDiv);
+            chatWindow.scrollTo({ top: chatWindow.scrollHeight, behavior: 'smooth' });
+            saveMessages();
+        }
+
+        async function handleSend() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            addMessage(text, true);
+            userInput.value = '';
+            
+            // Show typing indicator
+            typingIndicator.classList.remove('hidden');
+            chatWindow.scrollTo({ top: chatWindow.scrollHeight, behavior: 'smooth' });
+
+            const localResponse = findBestMatch(text);
+
+            if (localResponse.isMatch) {
+                setTimeout(() => {
+                    typingIndicator.classList.add('hidden');
+                    addMessage(localResponse.text);
+                }, 1000);
+            } else {
+                const apiResponse = await fetchAIResponse(text);
+                typingIndicator.classList.add('hidden');
+                addMessage(apiResponse);
+            }
+        }
+
+        function handleQuickQuestion(text) {
+            userInput.value = text;
+            handleSend();
+        }
+
+        sendBtn.addEventListener('click', handleSend);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleSend();
+        });
+
+        // Input state monitoring
+        userInput.addEventListener('input', () => {
+            if (userInput.value.length > 0) {
+                sendBtn.classList.remove('text-on-surface-variant');
+                sendBtn.classList.add('bg-primary', 'text-white');
+            } else {
+                sendBtn.classList.add('text-on-surface-variant');
+                sendBtn.classList.remove('bg-primary', 'text-white');
+            }
+        });
+
+        // -------------------------
+        // SESSION MANAGEMENT
+        // -------------------------
+
+        const SESSION_INDEX_KEY = 'chat_sessions_index';
+        const SESSION_CURRENT_KEY = 'chat_current_session';
+        const SESSION_PREFIX = 'chat_session_';
+        const SAVED_KEY = 'chat_saved_messages';
+
+        let sessions = [];
+        let currentSessionId = null;
+        let savedMessages = [];
+
+        function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+        function loadSessions() {
+            try {
+                sessions = JSON.parse(localStorage.getItem(SESSION_INDEX_KEY)) || [];
+                savedMessages = JSON.parse(localStorage.getItem(SAVED_KEY)) || [];
+                currentSessionId = localStorage.getItem(SESSION_CURRENT_KEY);
+            } catch(e) { sessions = []; savedMessages = []; }
+            if (!sessions.length) {
+                currentSessionId = genId();
+                sessions.push({ id: currentSessionId, title: 'Chat', updatedAt: new Date().toISOString() });
+                saveSessionIndex();
+                localStorage.setItem(SESSION_CURRENT_KEY, currentSessionId);
+            } else if (!sessions.find(s => s.id === currentSessionId)) {
+                currentSessionId = sessions[0].id;
+                localStorage.setItem(SESSION_CURRENT_KEY, currentSessionId);
+            }
+            loadCurrentSession();
+        }
+
+        function saveSessionIndex() {
+            localStorage.setItem(SESSION_INDEX_KEY, JSON.stringify(sessions));
+        }
+
+        function getCurrentSession() {
+            return sessions.find(s => s.id === currentSessionId) || sessions[0];
+        }
+
+        function saveMessages() {
+            const typingInd = document.getElementById('typing-indicator');
+            let wasVisible = false;
+            if (typingInd && !typingInd.classList.contains('hidden')) {
+                wasVisible = true;
+                typingInd.classList.add('hidden');
+            }
+            const html = dynamicMessages.innerHTML;
+            if (currentSessionId) {
+                localStorage.setItem(SESSION_PREFIX + currentSessionId, html);
+            }
+            const session = getCurrentSession();
+            if (session) {
+                const firstMsg = dynamicMessages.querySelector('.flex-row-reverse .whitespace-pre-wrap');
+                if (firstMsg && session.title === 'Chat') {
+                    session.title = firstMsg.textContent.slice(0, 45) + (firstMsg.textContent.length > 45 ? '...' : '');
+                }
+                session.updatedAt = new Date().toISOString();
+                saveSessionIndex();
+            }
+            if (wasVisible && typingInd) typingInd.classList.remove('hidden');
+        }
+
+        function loadCurrentSession() {
+            if (!currentSessionId) return;
+            const html = localStorage.getItem(SESSION_PREFIX + currentSessionId);
+            dynamicMessages.innerHTML = html || '';
+            chatWindow.scrollTo({ top: chatWindow.scrollHeight, behavior: 'auto' });
+        }
+
+        function newSession() {
+            currentSessionId = genId();
+            sessions.unshift({ id: currentSessionId, title: 'Chat', updatedAt: new Date().toISOString() });
+            localStorage.setItem(SESSION_CURRENT_KEY, currentSessionId);
+            saveSessionIndex();
+            dynamicMessages.innerHTML = '';
+        }
+
+        function switchSession(id) {
+            saveMessages();
+            currentSessionId = id;
+            localStorage.setItem(SESSION_CURRENT_KEY, id);
+            loadCurrentSession();
+        }
+
+        function deleteSession(id) {
+            sessions = sessions.filter(s => s.id !== id);
+            localStorage.removeItem(SESSION_PREFIX + id);
+            saveSessionIndex();
+            if (sessions.length === 0) {
+                newSession();
+            } else if (id === currentSessionId) {
+                switchSession(sessions[0].id);
+            }
+        }
+
+        // Initialize on load
+        loadSessions();
+
+        // 2. Toast Notification System
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-24 left-1/2 transform -translate-x-1/2 bg-inverse-surface text-inverse-on-surface px-4 py-2 rounded-lg shadow-lg text-sm z-50 transition-opacity duration-300 opacity-0';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2500);
+        }
+
+        // 3. Bookmark / Saved Messages
+        function toggleSaveMessage(btn) {
+            const msgId = btn.dataset.msgId;
+            const text = btn.dataset.text;
+            const timestamp = btn.dataset.timestamp;
+            const icon = btn.querySelector('.material-symbols-outlined');
+            const idx = savedMessages.findIndex(m => m.msgId === msgId);
+            if (idx > -1) {
+                savedMessages.splice(idx, 1);
+                icon.textContent = 'bookmark_border';
+                icon.classList.remove('text-[#00694c]');
+                icon.classList.add('text-gray-400');
+                showToast('Message removed from saved.');
+            } else {
+                savedMessages.push({ msgId, text, timestamp, sessionId: currentSessionId, savedAt: new Date().toISOString() });
+                icon.textContent = 'bookmark';
+                icon.classList.remove('text-gray-400');
+                icon.classList.add('text-[#00694c]');
+                showToast('Message saved!');
+            }
+            localStorage.setItem(SAVED_KEY, JSON.stringify(savedMessages));
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            el.style.display = 'flex';
+            setTimeout(() => el.classList.add('open'), 10);
+        }
+
+        // 4. Help Center Modal
+        const helpOverlay = document.getElementById('help-overlay');
+        const helpChips = document.getElementById('help-chips');
+        const helpSearch = document.getElementById('help-search-input');
+        const helpClose = document.getElementById('help-close');
+
+        function renderHelpChips(filter = '') {
+            helpChips.innerHTML = '';
+            const filtered = filter
+                ? faqData.filter(item => item.q.toLowerCase().includes(filter.toLowerCase()))
+                : faqData;
+            if (filtered.length === 0) {
+                helpChips.innerHTML = '<span class="text-sm text-gray-400 py-4">No matching topics found.</span>';
+                return;
+            }
+            filtered.forEach(item => {
+                const chip = document.createElement('button');
+                chip.className = 'help-chip px-3 py-1.5 rounded-full border border-gray-300 bg-white text-sm text-gray-700';
+                chip.textContent = item.q;
+                chip.addEventListener('click', () => {
+                    helpOverlay.classList.remove('open');
+                    helpOverlay.style.display = 'none';
+                    handleQuickQuestion(item.q);
+                });
+                helpChips.appendChild(chip);
+            });
+        }
+
+        document.getElementById('help-center-btn').addEventListener('click', () => {
+            renderHelpChips();
+            helpSearch.value = '';
+            openModal('help-overlay');
+        });
+        helpClose.addEventListener('click', () => closeModal('help-overlay'));
+        helpOverlay.addEventListener('click', (e) => { if (e.target === helpOverlay) closeModal('help-overlay'); });
+        helpSearch.addEventListener('input', () => renderHelpChips(helpSearch.value));
+
+        // 5. Nav: Current Chat
+        function highlightNav(activeId) {
+            ['nav-current','nav-history','nav-saved','nav-settings'].forEach(id => {
+                const el = document.getElementById(id);
+                if (id === activeId) {
+                    el.className = 'flex items-center gap-3 px-4 py-3 bg-secondary-container text-on-secondary-container rounded-lg font-bold hover:translate-x-1 duration-200';
+                } else {
+                    el.className = 'flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-all hover:translate-x-1 duration-200';
+                }
+            });
+        }
+
+        document.getElementById('nav-current').addEventListener('click', (e) => {
+            e.preventDefault();
+            highlightNav('nav-current');
+            chatWindow.scrollTo({ top: chatWindow.scrollHeight, behavior: 'smooth' });
+        });
+
+        // 6. Nav: History
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            if (!sessions.length) {
+                list.innerHTML = '<div class="text-sm text-gray-400 text-center py-8">No chat history yet.</div>';
+                return;
+            }
+            list.innerHTML = sessions.map(s => {
+                const isActive = s.id === currentSessionId;
+                const date = new Date(s.updatedAt);
+                const dateStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+                return `<div class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors ${isActive ? 'bg-gray-50 border border-gray-200' : ''}">
+                    <div class="flex-1 min-w-0 cursor-pointer" onclick="switchSession('${s.id}'); closeModal('history-overlay'); highlightNav('nav-current');">
+                        <p class="text-sm font-medium text-gray-800 truncate">${escapeHTML(s.title)}</p>
+                        <p class="text-xs text-gray-400 mt-0.5">${dateStr}</p>
+                    </div>
+                    <button class="p-1.5 rounded-full hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors ml-2" onclick="event.stopPropagation(); if(confirm('Delete this chat?')){ deleteSession('${s.id}'); renderHistory(); showToast('Chat deleted.'); }" title="Delete">
+                        <span class="material-symbols-outlined text-sm">delete</span>
+                    </button>
+                </div>`;
+            }).join('');
+        }
+
+        document.getElementById('nav-history').addEventListener('click', (e) => {
+            e.preventDefault();
+            highlightNav('nav-history');
+            renderHistory();
+            openModal('history-overlay');
+        });
+        document.getElementById('history-new-chat').addEventListener('click', () => {
+            newSession();
+            closeModal('history-overlay');
+            highlightNav('nav-current');
+            showToast('New chat started.');
+        });
+        document.getElementById('history-clear-all').addEventListener('click', () => {
+            if (confirm('Delete all chat history? This cannot be undone.')) {
+                sessions.forEach(s => localStorage.removeItem(SESSION_PREFIX + s.id));
+                sessions = [];
+                savedMessages = [];
+                localStorage.setItem(SAVED_KEY, '[]');
+                newSession();
+                closeModal('history-overlay');
+                highlightNav('nav-current');
+                showToast('All data cleared.');
+            }
+        });
+
+        // 7. Nav: Saved
+        function renderSaved() {
+            const list = document.getElementById('saved-list');
+            if (!savedMessages.length) {
+                list.innerHTML = '<div class="text-sm text-gray-400 text-center py-8">No saved messages yet. Click the bookmark icon on bot replies to save them.</div>';
+                return;
+            }
+            list.innerHTML = savedMessages.map((m, i) => `
+                <div class="p-3 rounded-lg bg-gray-50 mb-2 border border-gray-100">
+                    <p class="text-sm text-gray-700">${escapeHTML(m.text)}</p>
+                    <div class="flex items-center justify-between mt-2">
+                        <span class="text-xs text-gray-400">Saved ${m.timestamp ? 'at ' + m.timestamp : ''}</span>
+                        <button class="p-1 rounded-full hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors" onclick="savedMessages.splice(${i},1); localStorage.setItem('${SAVED_KEY}', JSON.stringify(savedMessages)); renderSaved(); showToast('Removed from saved.');" title="Remove">
+                            <span class="material-symbols-outlined text-sm">delete</span>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.getElementById('nav-saved').addEventListener('click', (e) => {
+            e.preventDefault();
+            highlightNav('nav-saved');
+            renderSaved();
+            openModal('saved-overlay');
+        });
+
+        // 8. Nav: Settings
+        document.getElementById('nav-settings').addEventListener('click', (e) => {
+            e.preventDefault();
+            highlightNav('nav-settings');
+            openModal('settings-overlay');
+        });
+
+        document.getElementById('settings-clear-session').addEventListener('click', () => {
+            if (confirm('Clear all messages in the current chat?')) {
+                const session = getCurrentSession();
+                if (session) {
+                    localStorage.removeItem(SESSION_PREFIX + currentSessionId);
+                    dynamicMessages.innerHTML = '';
+                    showToast('Current chat cleared.');
+                }
+            }
+        });
+        document.getElementById('settings-clear-all').addEventListener('click', () => {
+            if (confirm('Delete ALL data including all chats and saved messages?')) {
+                sessions.forEach(s => localStorage.removeItem(SESSION_PREFIX + s.id));
+                localStorage.removeItem(SESSION_INDEX_KEY);
+                localStorage.removeItem(SESSION_CURRENT_KEY);
+                localStorage.removeItem(SAVED_KEY);
+                sessions = []; savedMessages = [];
+                newSession();
+                highlightNav('nav-current');
+                showToast('All data deleted.');
+            }
+        });
+
+        // Dark mode toggle
+        const darkToggle = document.getElementById('dark-mode-toggle');
+        function setDarkMode(enabled) {
+            const track = darkToggle;
+            const thumb = track.querySelector('span');
+            if (enabled) {
+                document.documentElement.classList.add('dark');
+                track.style.backgroundColor = '#00694c';
+                thumb.style.transform = 'translateX(20px)';
+                track.setAttribute('aria-checked', 'true');
+            } else {
+                document.documentElement.classList.remove('dark');
+                track.style.backgroundColor = '#e5e7eb';
+                thumb.style.transform = 'translateX(0)';
+                track.setAttribute('aria-checked', 'false');
+            }
+            localStorage.setItem('darkMode', enabled ? 'true' : 'false');
+        }
+        setDarkMode(localStorage.getItem('darkMode') === 'true');
+        darkToggle.addEventListener('click', () => {
+            setDarkMode(localStorage.getItem('darkMode') !== 'true');
+        });
+
+        // 9. UI Buttons Event Listeners
+        document.getElementById('btn-refresh').addEventListener('click', () => {
+            if (confirm('Clear the current chat?')) {
+                const session = getCurrentSession();
+                if (session) {
+                    localStorage.removeItem(SESSION_PREFIX + currentSessionId);
+                    dynamicMessages.innerHTML = '';
+                    showToast('Chat cleared!');
+                }
+            }
+        });
+
+        document.getElementById('btn-more').addEventListener('click', () => {
+            showToast('More options menu coming soon.');
+        });
+
+        document.getElementById('btn-attach').addEventListener('click', () => {
+            showToast('File attachments are disabled in this demo.');
+        });
+    </script>
+</body>
+</html>
