@@ -118,7 +118,7 @@ class ChatHandler(SimpleHTTPRequestHandler):
         self.wfile.write(raw_bytes)
 
 if __name__ == '__main__':
-    port = 8080
+    port = int(os.environ.get('PORT', 8080))
     server_address = ('', port)
     httpd = HTTPServer(server_address, ChatHandler)
     key_status = '[SET]' if os.environ.get('OPENROUTER_API_KEY') else '[NOT SET]'
